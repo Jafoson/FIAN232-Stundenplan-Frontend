@@ -58,6 +58,8 @@ my-react-native-app/
 │   │   ├── common/
 │   │   └── screens/
 │   ├── constants/
+│   ├── contexts/     
+│   │   └── ThemeContext.tsx
 │   ├── hooks/
 │   ├── navigation/
 │   ├── screens/
@@ -80,6 +82,7 @@ my-react-native-app/
   - `assets/`: Statische Ressourcen wie Bilder und Schriftarten
   - `components/`: Wiederverwendbare React-Komponenten
   - `constants/`: App-weite Konstanten
+  - `context/`: Contexte (z.B. ThemeContext)
   - `hooks/`: Benutzerdefinierte React Hooks
   - `navigation/`: Navigationslogik und -konfiguration
   - `screens/`: Hauptbildschirmkomponenten
