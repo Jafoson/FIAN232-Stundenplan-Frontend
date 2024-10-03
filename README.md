@@ -59,7 +59,6 @@ my-react-native-app/
 │   │   └── screens/
 │   ├── constants/
 │   ├── contexts/     
-│   │   └── ThemeContext.tsx
 │   ├── hooks/
 │   ├── navigation/
 │   ├── screens/
