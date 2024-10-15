@@ -16,19 +16,12 @@ import Searchbar from "./src/components/inputs/Searchbar";
 const Stack = createStackNavigator();
 
 const AppContent: React.FC = () => {
-  const { colors, theme, toggleTheme } = useContext(ThemeContext);
-
+  const { colors } = useContext(ThemeContext);
   return (
-    <SafeAreaView
-      style={{ backgroundColor: colors.Background, height: "100%" }}
-    >
-      <Searchbar />
+    <View style={{ flex: 1, backgroundColor: colors.Background }}>
+      <SchoolSwitchScreen />
+    </View>
 
-      <Button
-        title="Toggle Theme"
-        onPress={() => toggleTheme(theme === "dark" ? "light" : "dark")}
-      />
-    </SafeAreaView>
     // <NavigationContainer>
     //   <Stack.Navigator
     //     initialRouteName="Login"

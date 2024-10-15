@@ -6,6 +6,8 @@ import IconButton from "../buttons/iconButtons/IconButton";
 import ClosedIcon from "../../assets/svgs/ClosedIcon";
 
 export default function Searchbar({
+  width = "100%",
+  margin = 0,
   placeholder = "Search...",
   onChangeText = (text: string) => {},
   style = {},
@@ -19,8 +21,9 @@ export default function Searchbar({
     <View
       style={[
         {
-          margin: 16,
           ...styles.container,
+          width: typeof width === "number" ? width : "100%",
+          margin: margin,
           backgroundColor: isFocused
             ? colors.SurfaceContainerLowest
             : colors.SurfaceContainerLow,
@@ -60,6 +63,7 @@ export default function Searchbar({
 
 const styles = StyleSheet.create({
   container: {
+    maxHeight: 48,
     height: 48,
     borderRadius: 8,
     flexDirection: "row",
