@@ -6,6 +6,8 @@ import { SvgProps } from "react-native-svg";
 import { getInitials } from "../../utils/initials";
 import { addOpacityfromColors } from "../../utils/opacity";
 
+// TODO erweiter und verfeiner List Tile damit es überall benutz werden kann
+
 interface IListTileProps {
   imgURL?: string;
   onPress: () => void;

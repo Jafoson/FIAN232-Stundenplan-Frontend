@@ -1,0 +1,153 @@
+import React, { useContext, useState } from "react";
+import {
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  DimensionValue,
+  View,
+} from "react-native";
+import ThemeContext from "../../context/ThemeContext";
+import { addOpacityfromColors } from "../../utils/opacity";
+
+interface IButtonProps {
+  type?: "filled" | "tonal" | "outlined" | "text";
+  width?: DimensionValue;
+  title: string;
+  onPress: () => void;
+  isFullWidth?: boolean;
+  textColor?: string;
+  icon?: React.ReactNode;
+  isIconRight?: boolean;
+}
+
+export default function TFButton({
+  type = "filled",
+  width,
+  title,
+  onPress,
+  isFullWidth,
+  textColor,
+  icon,
+  isIconRight,
+}: IButtonProps) {
+  const { colors } = useContext(ThemeContext);
+  const [isPressed, setIsPressed] = useState(false);
+
+  const getBackground = () => {
+    switch (type) {
+      case "filled":
+        return colors.Primary;
+      case "outlined":
+        return "transparent";
+      case "tonal":
+        return colors.SecondaryContainer;
+      case "text":
+        return "transparent";
+
+      default:
+        return colors.Primary;
+    }
+  };
+
+  const onOpacity = () => {
+    switch (type) {
+      case "filled":
+        return isPressed
+          ? addOpacityfromColors(colors.OnPrimary, 0.12)
+          : "transparent";
+      case "outlined":
+        return isPressed
+          ? addOpacityfromColors(colors.OnSurface, 0.12)
+          : "transparent";
+      case "text":
+        return isPressed
+          ? addOpacityfromColors(colors.OnSurface, 0.12)
+          : "transparent";
+      case "tonal":
+        return isPressed
+          ? addOpacityfromColors(colors.OnSecondaryContainer, 0.12)
+          : "transparent";
+
+      default:
+        return isPressed
+          ? addOpacityfromColors(colors.OnPrimary, 0.12)
+          : "transparent";
+    }
+  };
+
+  const buttonWrapperStyle = {
+    backgroundColor: getBackground(),
+
+    borderWidth: type === "outlined" ? 2 : 0,
+    borderColor: type === "outlined" ? colors.Outline : "transparent",
+  };
+
+  const buttonStyle = {
+    backgroundColor: onOpacity(),
+    width: isFullWidth ? "100%" : width ? width : "auto",
+    paddingLeft: icon && !isIconRight ? 16 : 24,
+    paddingRight: icon && isIconRight ? 16 : 24,
+    flexDirection: isIconRight ? "row-reverse" : "row",
+  };
+
+  const textStyle = {
+    color: textColor
+      ? textColor
+      : type == "filled"
+      ? colors.OnPrimary
+      : type == "tonal"
+      ? colors.OnSecondaryContainer
+      : type == "outlined"
+      ? colors.OnBackground
+      : colors.Primary,
+  };
+
+  return (
+    <View
+      style={{
+        ...styles.buttonWrapper,
+        ...buttonWrapperStyle,
+      }}
+    >
+      <TouchableOpacity
+        onPress={() => {
+          console.log("Button pressed"); // Debugging log
+          onPress();
+        }}
+        activeOpacity={0.8}
+        onPressIn={() => setIsPressed(true)}
+        onPressOut={() => setIsPressed(false)}
+        style={{
+          ...styles.button,
+          ...buttonStyle,
+        }}
+      >
+        {icon}
+        <Text style={[styles.text, textStyle]}>{title}</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  buttonWrapper: {
+    height: 48,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 8,
+    flexDirection: "row",
+    backgroundColor: "red",
+  },
+  button: {
+    gap: 6,
+    height: "100%",
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  text: {
+    fontSize: 16,
+    fontWeight: "500",
+    lineHeight: 20,
+  },
+});

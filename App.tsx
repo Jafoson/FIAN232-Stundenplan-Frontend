@@ -7,7 +7,14 @@ import {
   DarkTheme as NavigationDarkTheme,
   Theme as NavigationTheme,
 } from "@react-navigation/native";
-import { Button, SafeAreaView, Text, View } from "react-native";
+import {
+  Button,
+  Platform,
+  SafeAreaView,
+  StatusBar,
+  Text,
+  View,
+} from "react-native";
 import { createStackNavigator } from "@react-navigation/stack";
 import SchoolSwitchScreen from "./src/screens/SchoolSwitchScreen";
 import ThemeContext, { ThemeProvider } from "./src/context/ThemeContext";
@@ -16,24 +23,27 @@ import Searchbar from "./src/components/inputs/Searchbar";
 const Stack = createStackNavigator();
 
 const AppContent: React.FC = () => {
-  const { colors } = useContext(ThemeContext);
+  const { colors, theme } = useContext(ThemeContext);
   return (
-    <View style={{ flex: 1, backgroundColor: colors.Background }}>
+    <SafeAreaView
+      style={{
+        flex: 1,
+        paddingTop: Platform.OS === "android" ? StatusBar.currentHeight : 0,
+        backgroundColor: colors.Background,
+      }}
+    >
+      <StatusBar
+        barStyle={
+          Platform.OS === "android"
+            ? theme === "dark"
+              ? "light-content"
+              : "dark-content"
+            : "default"
+        }
+        backgroundColor={colors.SurfaceContainerHighest}
+      />
       <SchoolSwitchScreen />
-    </View>
-
-    // <NavigationContainer>
-    //   <Stack.Navigator
-    //     initialRouteName="Login"
-    //     screenOptions={{
-    //       headerStyle: { backgroundColor: colors.Background },
-    //       headerTintColor: colors.OnBackground,
-    //     }}
-    //   >
-    //     <Stack.Screen name="Login" component={SchoolSwitchScreen} />
-    //     {/* Weitere Screens hinzufügen */}
-    //   </Stack.Navigator>
-    // </NavigationContainer>
+    </SafeAreaView>
   );
 };
 
