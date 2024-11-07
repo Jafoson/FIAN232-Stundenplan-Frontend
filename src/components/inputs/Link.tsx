@@ -6,9 +6,10 @@ import { addOpacityfromColors } from "../../utils/opacity";
 interface ITFLinkProps {
   label: string;
   onPress: () => void;
+  size?: number;
 }
 
-export default function TFLink({ label, onPress }: ITFLinkProps) {
+export default function TFLink({ label, onPress, size }: ITFLinkProps) {
   const { colors } = useContext(ThemeContext);
   const [isPressed, setIsPressed] = React.useState(false);
   return (
@@ -26,7 +27,14 @@ export default function TFLink({ label, onPress }: ITFLinkProps) {
         },
       ]}
     >
-      <Text style={[styles.text, { color: colors.Secondary }]}>{label}</Text>
+      <Text
+        style={[
+          styles.text,
+          { color: colors.Secondary, fontSize: size ? size : 12 },
+        ]}
+      >
+        {label}
+      </Text>
     </TouchableOpacity>
   );
 }
@@ -42,7 +50,6 @@ const styles = StyleSheet.create({
   },
   text: {
     fontWeight: "500",
-    fontSize: 12,
     textDecorationLine: "underline",
   },
 });

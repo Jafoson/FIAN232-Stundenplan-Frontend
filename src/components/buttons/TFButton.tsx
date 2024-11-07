@@ -129,8 +129,12 @@ export default function TFButton({
       >
         {Icon && (
           <Icon
+            height={24}
+            width={24}
             color={
-              type === "filled"
+              textColor
+                ? textColor
+                : type === "filled"
                 ? colors.OnPrimary
                 : type === "outlined" || type === "text"
                 ? colors.OnSurface
