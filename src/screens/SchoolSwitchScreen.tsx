@@ -1,17 +1,10 @@
-import {
-  Text,
-  View,
-  StyleSheet,
-  FlatList,
-  Button,
-  Animated,
-} from "react-native";
+import { Text, View, StyleSheet, FlatList, Animated } from "react-native";
 import React, { useContext, useRef, useState, useEffect } from "react";
 import Searchbar, { SearchbarRef } from "../components/inputs/Searchbar";
 import ThemeContext from "../context/ThemeContext";
 import ListTile from "../components/lists/ListTile";
 import TFButton from "../components/buttons/TFButton";
-import NextIcon from "../assets/svgs/NextIcon";
+import { useRouter } from "expo-router";
 
 const schoolData = [
   {
@@ -42,6 +35,7 @@ export default function SchoolSwitchScreen() {
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [filteredData, setFilteredData] = useState(schoolData);
+  const router = useRouter();
 
   const inputRef = useRef<SearchbarRef>(null);
 
@@ -115,21 +109,15 @@ export default function SchoolSwitchScreen() {
           renderItem={({ item }) => (
             <ListTile
               imgURL={item.imgURL}
-              onPress={() => {}}
+              onPress={() => {
+                router.push("/login");
+              }}
               title={item.name}
             />
           )}
           keyExtractor={(item) => item.name}
         />
       </View>
-      <Button
-        title="Change to dark/light"
-        onPress={() => {
-          toggleTheme(
-            "system" == theme ? "dark" : "dark" == theme ? "light" : "dark"
-          );
-        }}
-      ></Button>
     </Animated.View>
   );
 }

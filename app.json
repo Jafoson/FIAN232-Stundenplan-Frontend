@@ -1,6 +1,7 @@
 {
   "expo": {
     "name": "pd-stundenplan-app",
+    "scheme": "your-app-scheme",
     "slug": "pd-stundenplan-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -23,8 +24,12 @@
       }
     },
     "web": {
+      "bundler": "metro",
       "userInterfaceStyle": "automatic",
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-router"
+    ]
   }
 }

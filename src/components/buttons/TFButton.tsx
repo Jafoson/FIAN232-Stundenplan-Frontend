@@ -8,6 +8,9 @@ import {
 } from "react-native";
 import ThemeContext from "../../context/ThemeContext";
 import { addOpacityfromColors } from "../../utils/opacity";
+import { SvgProps } from "react-native-svg";
+
+// TODO 1: Create disable functionality for the button
 
 interface IButtonProps {
   type?: "filled" | "tonal" | "outlined" | "text";
@@ -16,8 +19,9 @@ interface IButtonProps {
   onPress: () => void;
   isFullWidth?: boolean;
   textColor?: string;
-  icon?: React.ReactNode;
+  icon?: React.FC<SvgProps>;
   isIconRight?: boolean;
+  disable?: boolean;
 }
 
 export default function TFButton({
@@ -27,8 +31,9 @@ export default function TFButton({
   onPress,
   isFullWidth,
   textColor,
-  icon,
+  icon: Icon,
   isIconRight,
+  disable,
 }: IButtonProps) {
   const { colors } = useContext(ThemeContext);
   const [isPressed, setIsPressed] = useState(false);
@@ -85,8 +90,8 @@ export default function TFButton({
   const buttonStyle = {
     backgroundColor: onOpacity(),
     width: isFullWidth ? "100%" : width ? width : "auto",
-    paddingLeft: icon && !isIconRight ? 16 : 24,
-    paddingRight: icon && isIconRight ? 16 : 24,
+    paddingLeft: Icon && !isIconRight ? 16 : 24,
+    paddingRight: Icon && isIconRight ? 16 : 24,
     flexDirection: isIconRight ? "row-reverse" : "row",
   };
 
@@ -111,7 +116,6 @@ export default function TFButton({
     >
       <TouchableOpacity
         onPress={() => {
-          console.log("Button pressed"); // Debugging log
           onPress();
         }}
         activeOpacity={0.8}
@@ -121,8 +125,21 @@ export default function TFButton({
           ...styles.button,
           ...buttonStyle,
         }}
+        disabled={disable}
       >
-        {icon}
+        {Icon && (
+          <Icon
+            color={
+              type === "filled"
+                ? colors.OnPrimary
+                : type === "outlined" || type === "text"
+                ? colors.OnSurface
+                : type === "tonal"
+                ? colors.OnSecondaryContainer
+                : colors.OnPrimary
+            }
+          />
+        )}
         <Text style={[styles.text, textStyle]}>{title}</Text>
       </TouchableOpacity>
     </View>

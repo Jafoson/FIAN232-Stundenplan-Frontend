@@ -84,13 +84,14 @@ const Searchbar = forwardRef<SearchbarRef, ISearchbarProps>(
         />
         {searchQuery.length > 0 && (
           <IconButton
+            icon={ClosedIcon}
+            iconSize={20}
+            padding={8}
             onPress={() => {
               setSearchQuery("");
               onChangeText("");
             }}
-          >
-            <ClosedIcon height={20} width={20} color={colors.OnSurface} />
-          </IconButton>
+          />
         )}
       </View>
     );
