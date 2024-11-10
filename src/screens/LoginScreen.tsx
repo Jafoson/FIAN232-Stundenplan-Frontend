@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { Button, View } from "react-native";
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import TFAppBar from "../components/appBar/TFAppBar";
 import TextInput from "../components/inputs/TextInput";
 import SearchIcon from "../assets/svgs/SearchIcon";
@@ -15,7 +15,6 @@ export default function LoginScreen() {
   const [userInput, setUserInput] = useState("");
   const [passwordInput, setPasswordInput] = useState("");
   const [saveLoginData, setSaveLoginData] = useState(false);
-
   return (
     <View>
       <TFAppBar title="BBS 2 - Wolfsburg" isBackButton />

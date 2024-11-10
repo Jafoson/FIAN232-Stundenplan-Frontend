@@ -3,6 +3,7 @@ import React, { useContext, useEffect } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Slot } from "expo-router";
 import ThemeContext, { ThemeProvider } from "../context/ThemeContext";
+import { NotificationProvider } from "../context/NotificationContext";
 
 function ThemedLayout() {
   const { colors, theme } = useContext(ThemeContext);
@@ -26,7 +27,9 @@ function ThemedLayout() {
         }
         backgroundColor={colors.SurfaceContainerHighest}
       />
-      <Slot />
+      <NotificationProvider>
+        <Slot />
+      </NotificationProvider>
     </SafeAreaView>
   );
 }
