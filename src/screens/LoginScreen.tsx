@@ -79,7 +79,14 @@ export default function LoginScreen() {
             </View>
           </View>
         </View>
-        <TFButton onPress={() => {}} title="Login" isFullWidth type="filled" />
+        <TFButton
+          onPress={() => {
+            router.replace("/settings");
+          }}
+          title="Login"
+          isFullWidth
+          type="filled"
+        />
       </View>
     </View>
   );

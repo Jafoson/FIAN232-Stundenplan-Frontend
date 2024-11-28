@@ -1,18 +1,27 @@
 import { StatusBar, Platform } from "react-native";
-import React, { useContext, useEffect } from "react";
+import React, { useContext } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Slot } from "expo-router";
+import { Stack } from "expo-router";
 import ThemeContext, { ThemeProvider } from "../context/ThemeContext";
 import { NotificationProvider } from "../context/NotificationContext";
+import * as NavigationBar from "expo-navigation-bar";
 
-function ThemedLayout() {
+export default function Layout() {
+  return (
+    <ThemeProvider>
+      <Rootlayout />
+    </ThemeProvider>
+  );
+}
+
+function Rootlayout() {
   const { colors, theme } = useContext(ThemeContext);
-
-  useEffect(() => {}, [colors, theme]);
-
+  Platform.OS === "android" &&
+    NavigationBar.setBackgroundColorAsync(colors.Background);
   return (
     <SafeAreaView
       style={{
+        paddingBottom: -100,
         flex: 1,
         backgroundColor: colors.Background,
       }}
@@ -28,16 +37,20 @@ function ThemedLayout() {
         backgroundColor={colors.SurfaceContainerHighest}
       />
       <NotificationProvider>
-        <Slot />
+        <Stack
+          initialRouteName="login"
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.Background },
+          }}
+        >
+          <Stack.Screen name="index" />
+          <Stack.Screen name="login" />
+          <Stack.Screen name="forgot_password/index" />
+          <Stack.Screen name="forgot_password/confirm" />
+          <Stack.Screen name="(tabs)" />
+        </Stack>
       </NotificationProvider>
     </SafeAreaView>
-  );
-}
-
-export default function HomeLayout() {
-  return (
-    <ThemeProvider>
-      <ThemedLayout />
-    </ThemeProvider>
   );
 }
