@@ -5,14 +5,15 @@ import { addOpacityfromColors } from "../../../utils/opacity";
 import { Colors } from "../../../styles/light";
 import { SvgProps } from "react-native-svg";
 
-// TODO 1: Create disable functionality for the button
-
 interface IconButtonProps {
   padding?: number;
   iconSize?: number;
   iconColor?: string;
   icon?: React.FC<SvgProps>;
   onPress?: () => void;
+  onPressIn?: () => void; // Neue Prop für onPressIn
+  onPressOut?: () => void; // Neue Prop für onPressOut
+  onLongPress?: () => void;
   disabled?: boolean;
 }
 
@@ -21,6 +22,8 @@ export default function IconButton({
   iconSize = 24,
   iconColor,
   onPress,
+  onLongPress, // Hinzugefügt
+  onPressOut,
   padding = 0,
   disabled,
 }: IconButtonProps) {
@@ -28,6 +31,7 @@ export default function IconButton({
   const [isPressed, setIsPressed] = React.useState(false);
 
   iconColor = iconColor ? iconColor : colors.OnSurface;
+
   return (
     <TouchableOpacity
       disabled={disabled}
@@ -42,8 +46,13 @@ export default function IconButton({
       ]}
       activeOpacity={1}
       onPress={onPress}
+      onLongPress={onLongPress} // Hinzugefügt
+      delayLongPress={200} // Verzögerung für Langdruck
       onPressIn={() => setIsPressed(true)}
-      onPressOut={() => setIsPressed(false)}
+      onPressOut={() => {
+        setIsPressed(false);
+        if (onPressOut) onPressOut();
+      }}
     >
       {Icon && <Icon height={iconSize} width={iconSize} color={iconColor} />}
     </TouchableOpacity>
