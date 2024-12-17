@@ -1,8 +1,15 @@
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+} from "react";
 
 interface DateContextType {
   today: Date;
   date: Date;
+  time: Date;
   setSelectedDate: (date: Date) => void;
   getISOWeek: () => number;
 }
@@ -15,7 +22,22 @@ interface DateProviderProps {
 
 export const DateProvider = ({ children }: DateProviderProps) => {
   const [date, setSelectedDate] = useState<Date>(new Date());
+  const [time, setTime] = useState<Date>(new Date());
   const today = new Date();
+
+  useEffect(() => {
+    const updateToNextMinute = () => {
+      const now = new Date();
+      setTime(now);
+      const msUntilNextMinute =
+        60000 - (now.getSeconds() * 1000 + now.getMilliseconds());
+      setTimeout(updateToNextMinute, msUntilNextMinute);
+    };
+
+    updateToNextMinute(); // Start initial update
+
+    return () => clearTimeout(0); // Cleanup timeout on unmount
+  }, []);
 
   function getISOWeek(): number {
     const d = new Date(date);
@@ -28,7 +50,9 @@ export const DateProvider = ({ children }: DateProviderProps) => {
   }
 
   return (
-    <DateContext.Provider value={{ date, setSelectedDate, today, getISOWeek }}>
+    <DateContext.Provider
+      value={{ date, setSelectedDate, today, time, getISOWeek }}
+    >
       {children}
     </DateContext.Provider>
   );
