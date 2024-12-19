@@ -14,7 +14,17 @@ import ThemeContext from "../../context/ThemeContext";
 import { Colors } from "../../styles/light";
 import { addOpacityfromColors } from "../../utils/opacity";
 
-const DayPicker = () => {
+interface DayPickerProps {
+  selectDayItem: () => void;
+  onNextDay: () => void;
+  onPreviousDay: () => void;
+}
+
+const DayPicker = ({
+  selectDayItem,
+  onNextDay,
+  onPreviousDay,
+}: DayPickerProps) => {
   const { date, setSelectedDate } = useDateContext();
   const { colors } = useContext(ThemeContext);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -46,9 +56,11 @@ const DayPicker = () => {
     if (d.getDay() === 5) {
       d.setDate(d.getDate() + 3);
       setSelectedDate(d);
+      onNextDay();
     } else {
       d.setDate(d.getDate() + 1);
       setSelectedDate(d);
+      onNextDay();
     }
   }
 
@@ -57,9 +69,11 @@ const DayPicker = () => {
     if (d.getDay() === 1) {
       d.setDate(d.getDate() - 3);
       setSelectedDate(d);
+      onPreviousDay();
     } else {
       d.setDate(d.getDate() - 1);
       setSelectedDate(d);
+      onPreviousDay();
     }
   }
 
@@ -89,7 +103,11 @@ const DayPicker = () => {
         <FlatList
           data={dates}
           renderItem={({ item }) => (
-            <DayRenderItem dateItem={item} colors={colors} />
+            <DayRenderItem
+              dateItem={item}
+              colors={colors}
+              selectDayItem={selectDayItem}
+            />
           )}
           keyExtractor={(item) => item.toISOString()}
           horizontal
@@ -111,9 +129,11 @@ const DayPicker = () => {
 const DayRenderItem = ({
   dateItem,
   colors,
+  selectDayItem,
 }: {
   dateItem: Date;
   colors: Colors;
+  selectDayItem: () => void;
 }) => {
   const { date, today, setSelectedDate } = useDateContext();
   const [pressed, setPressed] = React.useState(false);
@@ -127,7 +147,10 @@ const DayRenderItem = ({
           : "transparent",
       }}
       activeOpacity={1}
-      onPress={() => setSelectedDate(dateItem)}
+      onPress={() => {
+        setSelectedDate(dateItem);
+        selectDayItem();
+      }}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
     >
