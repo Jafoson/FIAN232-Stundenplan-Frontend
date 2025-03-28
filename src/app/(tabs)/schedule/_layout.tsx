@@ -14,7 +14,6 @@ export default function _layout() {
 }
 
 function DateLayout() {
-  const { date } = useDateContext();
   return (
     <View>
       <Slot />

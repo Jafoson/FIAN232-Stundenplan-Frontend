@@ -13,14 +13,17 @@ import NextIcon from "../../assets/svgs/NextIcon";
 import ThemeContext from "../../context/ThemeContext";
 import { Colors } from "../../styles/light";
 import { addOpacityfromColors } from "../../utils/opacity";
+import { router } from "expo-router";
 
 interface DayPickerProps {
   selectDayItem: () => void;
   onNextDay: () => void;
   onPreviousDay: () => void;
+  isWeekPicker?: boolean;
 }
 
 const DayPicker = ({
+  isWeekPicker,
   selectDayItem,
   onNextDay,
   onPreviousDay,
@@ -53,33 +56,45 @@ const DayPicker = ({
 
   function nextDay() {
     const d = new Date(dateRef.current);
-    if (d.getDay() === 5) {
-      d.setDate(d.getDate() + 3);
+    if (isWeekPicker) {
+      d.setDate(d.getDate() + 7);
       setSelectedDate(d);
       onNextDay();
     } else {
-      d.setDate(d.getDate() + 1);
-      setSelectedDate(d);
-      onNextDay();
+      if (d.getDay() === 5) {
+        d.setDate(d.getDate() + 3);
+        setSelectedDate(d);
+        onNextDay();
+      } else {
+        d.setDate(d.getDate() + 1);
+        setSelectedDate(d);
+        onNextDay();
+      }
     }
   }
 
   function previousDay() {
     const d = new Date(dateRef.current);
-    if (d.getDay() === 1) {
-      d.setDate(d.getDate() - 3);
+    if (isWeekPicker) {
+      d.setDate(d.getDate() - 7);
       setSelectedDate(d);
       onPreviousDay();
     } else {
-      d.setDate(d.getDate() - 1);
-      setSelectedDate(d);
-      onPreviousDay();
+      if (d.getDay() === 1) {
+        d.setDate(d.getDate() - 3);
+        setSelectedDate(d);
+        onPreviousDay();
+      } else {
+        d.setDate(d.getDate() - 1);
+        setSelectedDate(d);
+        onPreviousDay();
+      }
     }
   }
 
   const startInterval = (callback: () => void) => {
     stopInterval(); // Alte Intervalle stoppen
-    intervalRef.current = setInterval(callback, 120); // Intervall starten
+    intervalRef.current = setInterval(callback, isWeekPicker ? 250 : 120); // Intervall starten
   };
 
   const stopInterval = () => {
@@ -90,20 +105,37 @@ const DayPicker = ({
   };
 
   return (
-    <View style={styles.container}>
-      <IconButton
-        icon={BackIcon}
-        iconColor={colors.OnBackground}
-        padding={6}
-        onPress={() => previousDay()}
-        onLongPress={() => startInterval(() => previousDay())}
-        onPressOut={stopInterval}
-      />
-      <View>
-        <FlatList
+    <View style={{ ...styles.container }}>
+      <View
+        style={{
+          width: 75,
+          flexDirection: "row-reverse",
+          alignItems: "center",
+        }}
+      >
+        <IconButton
+          icon={BackIcon}
+          iconColor={colors.OnBackground}
+          padding={6}
+          onPress={() => previousDay()}
+          onLongPress={() => startInterval(() => previousDay())}
+          onPressOut={stopInterval}
+        />
+      </View>
+      <View style={{ flex: 1, flexDirection: "row" }}>
+        {dates.map((item, index) => (
+          <DayRenderItem
+            isWeekPicker={isWeekPicker}
+            dateItem={item}
+            colors={colors}
+            selectDayItem={selectDayItem}
+          />
+        ))}
+        {/* <FlatList
           data={dates}
           renderItem={({ item }) => (
             <DayRenderItem
+              isWeekPicker={isWeekPicker}
               dateItem={item}
               colors={colors}
               selectDayItem={selectDayItem}
@@ -112,25 +144,29 @@ const DayPicker = ({
           keyExtractor={(item) => item.toISOString()}
           horizontal
           scrollEnabled={false}
+        /> */}
+      </View>
+      <View style={{ paddingRight: 16 }}>
+        <IconButton
+          icon={NextIcon}
+          iconColor={colors.OnBackground}
+          padding={6}
+          onPress={() => nextDay()}
+          onLongPress={() => startInterval(() => nextDay())}
+          onPressOut={stopInterval}
         />
       </View>
-      <IconButton
-        icon={NextIcon}
-        iconColor={colors.OnBackground}
-        padding={6}
-        onPress={() => nextDay()}
-        onLongPress={() => startInterval(() => nextDay())}
-        onPressOut={stopInterval}
-      />
     </View>
   );
 };
 
 const DayRenderItem = ({
+  isWeekPicker,
   dateItem,
   colors,
   selectDayItem,
 }: {
+  isWeekPicker?: boolean;
   dateItem: Date;
   colors: Colors;
   selectDayItem: () => void;
@@ -150,6 +186,7 @@ const DayRenderItem = ({
       onPress={() => {
         setSelectedDate(dateItem);
         selectDayItem();
+        isWeekPicker && router.push("/schedule/daily");
       }}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
@@ -158,22 +195,23 @@ const DayRenderItem = ({
         style={{
           ...styles.weekDayText,
           color: colors.OnBackground,
-          fontWeight:
-            dateItem.toLocaleDateString("de-DE", {
-              year: "numeric",
-              day: "numeric",
-              month: "numeric",
-            }) ===
-            date.toLocaleDateString("de-DE", {
-              year: "numeric",
-              day: "numeric",
-              month: "numeric",
-            })
-              ? "600"
-              : "normal",
+          fontWeight: isWeekPicker
+            ? "normal"
+            : dateItem.toLocaleDateString("de-DE", {
+                year: "numeric",
+                day: "numeric",
+                month: "numeric",
+              }) ===
+              date.toLocaleDateString("de-DE", {
+                year: "numeric",
+                day: "numeric",
+                month: "numeric",
+              })
+            ? "600"
+            : "normal",
         }}
       >
-        {dateItem.toLocaleDateString("de-DE", { weekday: "short" })}
+        {dateItem.toLocaleDateString("de", { weekday: "short" })}
       </Text>
       <View
         style={{
@@ -193,18 +231,9 @@ const DayRenderItem = ({
               month: "numeric",
             })
               ? colors.Secondary
-              : dateItem.toLocaleDateString("de-DE", {
-                  year: "numeric",
-                  day: "numeric",
-                  month: "numeric",
-                }) ===
-                date.toLocaleDateString("de-DE", {
-                  year: "numeric",
-                  day: "numeric",
-                  month: "numeric",
-                })
-              ? colors.Secondary
-              : "transparent",
+              : isWeekPicker
+              ? "transparent"
+              : colors.Background,
         }}
       >
         <View
@@ -223,27 +252,9 @@ const DayRenderItem = ({
                 ? 1
                 : 0,
             borderColor: colors.Background,
-            backgroundColor:
-              dateItem.toLocaleDateString("de-DE", {
-                year: "numeric",
-                day: "numeric",
-                month: "numeric",
-              }) ===
-              date.toLocaleDateString("de-DE", {
-                year: "numeric",
-                day: "numeric",
-                month: "numeric",
-              })
-                ? colors.Secondary
-                : colors.Background,
-            borderRadius: 6,
-          }}
-        >
-          <View
-            style={{
-              ...styles.dayContainer,
-              backgroundColor:
-                dateItem.toLocaleDateString("de-DE", {
+            backgroundColor: isWeekPicker
+              ? colors.Background
+              : dateItem.toLocaleDateString("de-DE", {
                   year: "numeric",
                   day: "numeric",
                   month: "numeric",
@@ -253,19 +264,19 @@ const DayRenderItem = ({
                   day: "numeric",
                   month: "numeric",
                 })
-                  ? pressed
-                    ? addOpacityfromColors(colors.OnSecondary, 0.12)
-                    : "transparent"
-                  : pressed
+              ? colors.Secondary
+              : colors.Background,
+            borderRadius: 6,
+          }}
+        >
+          <View
+            style={{
+              ...styles.dayContainer,
+              backgroundColor: isWeekPicker
+                ? pressed
                   ? addOpacityfromColors(colors.OnBackground, 0.12)
-                  : "transparent",
-            }}
-          >
-            <Text
-              style={{
-                ...styles.dayNumber,
-                color:
-                  dateItem.toLocaleDateString("de-DE", {
+                  : "transparent"
+                : dateItem.toLocaleDateString("de-DE", {
                     year: "numeric",
                     day: "numeric",
                     month: "numeric",
@@ -275,8 +286,31 @@ const DayRenderItem = ({
                     day: "numeric",
                     month: "numeric",
                   })
-                    ? colors.OnSecondary
-                    : colors.OnSurface,
+                ? pressed
+                  ? addOpacityfromColors(colors.OnSecondary, 0.12)
+                  : "transparent"
+                : pressed
+                ? addOpacityfromColors(colors.OnBackground, 0.12)
+                : "transparent",
+            }}
+          >
+            <Text
+              style={{
+                ...styles.dayNumber,
+                color: isWeekPicker
+                  ? colors.OnBackground
+                  : dateItem.toLocaleDateString("de-DE", {
+                      year: "numeric",
+                      day: "numeric",
+                      month: "numeric",
+                    }) ===
+                    date.toLocaleDateString("de-DE", {
+                      year: "numeric",
+                      day: "numeric",
+                      month: "numeric",
+                    })
+                  ? colors.OnSecondary
+                  : colors.OnSurface,
               }}
             >
               {dateItem.toLocaleDateString("de-DE", { day: "2-digit" })}
@@ -298,6 +332,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   dateContainer: {
+    flex: 1,
     alignItems: "center",
     gap: 4,
     borderRadius: 8,

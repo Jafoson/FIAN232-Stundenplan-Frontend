@@ -1,7 +1,7 @@
 import { StatusBar, Platform } from "react-native";
 import React, { useContext } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Stack } from "expo-router";
+import { Stack, useNavigation } from "expo-router";
 import ThemeContext, { ThemeProvider } from "../context/ThemeContext";
 import { NotificationProvider } from "../context/NotificationContext";
 import * as NavigationBar from "expo-navigation-bar";
@@ -15,9 +15,11 @@ export default function Layout() {
 }
 
 function Rootlayout() {
+  const navigation = useNavigation();
   const { colors, theme } = useContext(ThemeContext);
   Platform.OS === "android" &&
     NavigationBar.setBackgroundColorAsync(colors.Background);
+
   return (
     <SafeAreaView
       style={{

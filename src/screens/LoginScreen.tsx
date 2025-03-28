@@ -81,7 +81,7 @@ export default function LoginScreen() {
         </View>
         <TFButton
           onPress={() => {
-            router.replace("/settings");
+            router.replace("/schedule/weekly");
           }}
           title="Login"
           isFullWidth

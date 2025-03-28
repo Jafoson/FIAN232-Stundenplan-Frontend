@@ -12,35 +12,55 @@ export type TimeLineItemProps = {
 
 interface ITimeLineItem {
   item: TimeLineItemProps;
+  isDivider?: boolean;
 }
 
-const TimeLineItem = ({ item }: ITimeLineItem) => {
+const TimeLineItem = ({ item, isDivider }: ITimeLineItem) => {
   const { colors } = useContext(ThemeContext);
   return (
     <View
       style={{
-        height: calculateTimeDifference(item.startDate, item.endDate) * 1.4,
         justifyContent: "space-between",
-        alignItems: "center",
+        height: calculateTimeDifference(item.startDate, item.endDate) * 1.4,
+        paddingLeft: 8,
+        paddingRight: 4,
       }}
     >
-      <Text style={{ color: colors.OnSurfaceVariant, fontSize: 14 }}>
-        {item.startDate.toLocaleTimeString("de-DE", {
-          hour: "2-digit",
-          minute: "2-digit",
-        })}
-      </Text>
-      <Text
-        style={{ color: colors.OnSurface, fontWeight: "600", fontSize: 16 }}
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
       >
-        {item.name}
-      </Text>
-      <Text style={{ color: colors.OnSurfaceVariant, fontSize: 14 }}>
-        {item.endDate.toLocaleTimeString("de-DE", {
-          hour: "2-digit",
-          minute: "2-digit",
-        })}
-      </Text>
+        <Text style={{ color: colors.OnSurfaceVariant, fontSize: 14 }}>
+          {item.startDate.toLocaleTimeString("de-DE", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })}
+        </Text>
+        <Text
+          style={{ color: colors.OnSurface, fontWeight: "600", fontSize: 16 }}
+        >
+          {item.name}
+        </Text>
+        <Text style={{ color: colors.OnSurfaceVariant, fontSize: 14 }}>
+          {item.endDate.toLocaleTimeString("de-DE", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })}
+        </Text>
+      </View>
+      {isDivider && (
+        <View
+          style={{
+            height: 1,
+            borderRadius: 5,
+            backgroundColor: colors.OutlineVariant,
+            width: "100%",
+          }}
+        />
+      )}
     </View>
   );
 };

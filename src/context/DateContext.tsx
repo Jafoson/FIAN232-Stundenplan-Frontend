@@ -25,19 +25,19 @@ export const DateProvider = ({ children }: DateProviderProps) => {
   const [time, setTime] = useState<Date>(new Date());
   const today = new Date();
 
-  useEffect(() => {
-    const updateToNextMinute = () => {
-      const now = new Date();
-      setTime(now);
-      const msUntilNextMinute =
-        60000 - (now.getSeconds() * 1000 + now.getMilliseconds());
-      setTimeout(updateToNextMinute, msUntilNextMinute);
-    };
+  // useEffect(() => {
+  //   const updateToNextMinute = () => {
+  //     const now = new Date();
+  //     setTime(now);
+  //     const msUntilNextMinute =
+  //       60000 - (now.getSeconds() * 1000 + now.getMilliseconds());
+  //     setTimeout(updateToNextMinute, msUntilNextMinute);
+  //   };
 
-    updateToNextMinute(); // Start initial update
+  //   updateToNextMinute(); // Start initial update
 
-    return () => clearTimeout(0); // Cleanup timeout on unmount
-  }, []);
+  //   return () => clearTimeout(0); // Cleanup timeout on unmount
+  // }, []);
 
   function getISOWeek(): number {
     const d = new Date(date);

@@ -15,9 +15,11 @@ interface IconButtonProps {
   onPressOut?: () => void; // Neue Prop für onPressOut
   onLongPress?: () => void;
   disabled?: boolean;
+  rotate?: number;
 }
 
 export default function IconButton({
+  rotate = 0,
   icon: Icon,
   iconSize = 24,
   iconColor,
@@ -54,7 +56,14 @@ export default function IconButton({
         if (onPressOut) onPressOut();
       }}
     >
-      {Icon && <Icon height={iconSize} width={iconSize} color={iconColor} />}
+      {Icon && (
+        <Icon
+          style={{ transform: [{ rotate: `${rotate}deg` }] }}
+          height={iconSize}
+          width={iconSize}
+          color={iconColor}
+        />
+      )}
     </TouchableOpacity>
   );
 }
