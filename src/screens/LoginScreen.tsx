@@ -10,11 +10,17 @@ import TFButton from "../components/buttons/TFButton";
 import Checkbox from "../components/inputs/Checkbox";
 import TFLink from "../components/inputs/Link";
 import { router } from "expo-router";
+import { useAuth } from "../context/AuthContext";
+import { authAPI } from "../api/authApi";
+import { AxiosError, AxiosResponse } from "axios";
 
 export default function LoginScreen() {
   const [userInput, setUserInput] = useState("");
   const [passwordInput, setPasswordInput] = useState("");
   const [saveLoginData, setSaveLoginData] = useState(false);
+  const api = authAPI;
+
+  const { login } = useAuth();
   return (
     <View>
       <TFAppBar title="BBS 2 - Wolfsburg" isBackButton />
@@ -80,8 +86,19 @@ export default function LoginScreen() {
           </View>
         </View>
         <TFButton
-          onPress={() => {
-            router.replace("/schedule/weekly");
+          onPress={async () => {
+            console.log("HALLO");
+            const response = await login(
+              userInput,
+              passwordInput,
+              saveLoginData
+            );
+
+            if (response.status === 200) {
+              router.replace("/homework");
+            } else {
+              console.log("Login failed");
+            }
           }}
           title="Login"
           isFullWidth

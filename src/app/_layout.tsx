@@ -1,15 +1,20 @@
 import { StatusBar, Platform } from "react-native";
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Stack, useNavigation } from "expo-router";
 import ThemeContext, { ThemeProvider } from "../context/ThemeContext";
 import { NotificationProvider } from "../context/NotificationContext";
 import * as NavigationBar from "expo-navigation-bar";
+import { AuthProvider } from "../context/AuthContext";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import axios from "axios";
 
 export default function Layout() {
   return (
     <ThemeProvider>
-      <Rootlayout />
+      <AuthProvider>
+        <Rootlayout />
+      </AuthProvider>
     </ThemeProvider>
   );
 }
