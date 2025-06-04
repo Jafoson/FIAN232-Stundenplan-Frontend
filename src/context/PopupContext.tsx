@@ -57,6 +57,7 @@ const styles = StyleSheet.create({
     zIndex: 1000,
   },
   popupContent: {
+    maxHeight: 450,
     // Verhindert, dass Klicks im Popup das Overlay schließen
     backgroundColor: "transparent",
   },

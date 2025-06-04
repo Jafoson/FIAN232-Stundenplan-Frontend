@@ -50,3 +50,23 @@ export const authAPI = {
 
 };
 
+export async function withAuthRetry<T>(requestFn: (accessToken: string) => Promise<T>): Promise<T> {
+  const accessToken = await AsyncStorage.getItem("accessToken");
+  const refreshToken = await AsyncStorage.getItem("refreshToken");
+  if (!accessToken || !refreshToken) throw new Error("Keine Authentifizierungstokens vorhanden");
+
+  try {
+    return await requestFn(accessToken);
+  } catch (error: any) {
+    try {
+      const refreshResponse = await authAPI.refresh({ refreshToken });
+      const newAccessToken = refreshResponse.data.accessToken;
+      await AsyncStorage.setItem("accessToken", newAccessToken);
+      return await requestFn(newAccessToken);
+    } catch (refreshError) {
+      await AsyncStorage.multiRemove(["accessToken", "refreshToken"]);
+      throw new Error("Sitzung abgelaufen. Bitte erneut anmelden.");
+    }
+  }
+}
+

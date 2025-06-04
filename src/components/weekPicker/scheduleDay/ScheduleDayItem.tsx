@@ -1,4 +1,11 @@
-import { StyleSheet, Text, View, Pressable, Modal } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  View,
+  Pressable,
+  Modal,
+  FlatList,
+} from "react-native";
 import React, { useContext, useLayoutEffect, useRef, useState } from "react";
 import { ScheduleDayItemProps } from "./ScheduleDayList";
 import NextIcon from "../../../assets/svgs/NextIcon";
@@ -197,6 +204,7 @@ const ScheduleDayItem = ({ item, onPress, onRefresh }: IScheduleDayItem) => {
             <AssistChip
               title="Stunde verschieben"
               onClick={() => {
+                closeModal();
                 openPopup(<MoveLessonPopup item={item} onSuccess={() => {}} />);
               }}
               type="filled"
@@ -468,39 +476,43 @@ const ScheduleDayItem = ({ item, onPress, onRefresh }: IScheduleDayItem) => {
             Keine Räume gefunden.
           </Text>
         ) : (
-          rooms.map((room) => (
-            <Pressable
-              key={room.id}
-              onPress={() => handleSelectRoom(room.id)}
-              disabled={isSaving}
-              style={{
-                paddingVertical: 8,
-                paddingHorizontal: 8,
-                borderWidth: 1,
-                backgroundColor:
-                  room.id === activeRoomId
-                    ? colors.SurfaceContainer
-                    : "transparent",
-                borderColor:
-                  room.id === activeRoomId ? colors.Primary : colors.Outline,
-                borderRadius: 6,
-                marginBottom: 6,
-                opacity: isSaving ? 0.6 : 1,
-              }}
-            >
-              <Text
+          <FlatList
+            data={rooms}
+            keyExtractor={(room) => room.id.toString()}
+            style={{ maxHeight: 300 }}
+            renderItem={({ item: room }) => (
+              <Pressable
+                onPress={() => handleSelectRoom(room.id)}
+                disabled={isSaving}
                 style={{
-                  color:
+                  paddingVertical: 8,
+                  paddingHorizontal: 8,
+                  borderWidth: 1,
+                  backgroundColor:
                     room.id === activeRoomId
-                      ? colors.Primary
-                      : colors.OnSurface,
-                  fontWeight: room.id === activeRoomId ? "bold" : "normal",
+                      ? colors.SurfaceContainer
+                      : "transparent",
+                  borderColor:
+                    room.id === activeRoomId ? colors.Primary : colors.Outline,
+                  borderRadius: 6,
+                  marginBottom: 6,
+                  opacity: isSaving ? 0.6 : 1,
                 }}
               >
-                {room.location}
-              </Text>
-            </Pressable>
-          ))
+                <Text
+                  style={{
+                    color:
+                      room.id === activeRoomId
+                        ? colors.Primary
+                        : colors.OnSurface,
+                    fontWeight: room.id === activeRoomId ? "bold" : "normal",
+                  }}
+                >
+                  {room.location}
+                </Text>
+              </Pressable>
+            )}
+          />
         )}
         <View style={{ marginTop: 16, alignItems: "flex-end" }}>
           <AssistChip title="Schließen" onClick={onClose} type="outlined" />
