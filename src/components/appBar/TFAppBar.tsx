@@ -35,7 +35,7 @@ export default function TFAppBar({
       {isBackButton ? (
         <IconButton
           icon={BackIcon}
-          iconSize={48}
+          iconSize={32}
           onPress={() => router.back()}
         />
       ) : (
@@ -61,7 +61,7 @@ export default function TFAppBar({
 
 const styles = StyleSheet.create({
   container: {
-    height: 64,
+    height: 48,
     flexDirection: "row",
     paddingHorizontal: 16,
     alignItems: "center",
@@ -69,6 +69,7 @@ const styles = StyleSheet.create({
   },
 
   title: {
+    letterSpacing: -0.15,
     flex: 1,
     fontSize: 24,
     fontWeight: "500",
