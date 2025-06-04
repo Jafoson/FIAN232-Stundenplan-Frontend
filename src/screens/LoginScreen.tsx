@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { Button, View } from "react-native";
-import React, { useContext, useState } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import TFAppBar from "../components/appBar/TFAppBar";
 import TextInput from "../components/inputs/TextInput";
 import SearchIcon from "../assets/svgs/SearchIcon";
@@ -13,14 +13,29 @@ import { router } from "expo-router";
 import { useAuth } from "../context/AuthContext";
 import { authAPI } from "../api/authApi";
 import { AxiosError, AxiosResponse } from "axios";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import axios from "axios";
 
 export default function LoginScreen() {
   const [userInput, setUserInput] = useState("");
   const [passwordInput, setPasswordInput] = useState("");
-  const [saveLoginData, setSaveLoginData] = useState(false);
+  const saveLoginData = true;
   const api = authAPI;
 
   const { login } = useAuth();
+
+  useEffect(() => {
+    // Setze die baseURL direkt beim Start
+    const setBaseUrl = async () => {
+      const url =
+        "https://4f60-2a02-8108-8b0a-3300-94ed-3f16-199a-6b24.ngrok-free.app"; // <-- HIER deine URL eintragen!
+      axios.defaults.baseURL = url;
+      await AsyncStorage.setItem("baseURL", url);
+      console.log("[LoginScreen] baseURL gesetzt auf:", url);
+    };
+    setBaseUrl();
+  }, []);
+
   return (
     <View>
       <TFAppBar title="BBS 2 - Wolfsburg" isBackButton />
@@ -50,9 +65,9 @@ export default function LoginScreen() {
               icon={MailIcon}
               value={userInput}
               onChangeText={(text) => setUserInput(text)}
-              placeholder="max.mustermann@mail.de | max.mustermann..."
+              placeholder="max.mustermann@mail.de..."
               type="text"
-              title="Benutzername / E-Mail Adresse"
+              title="E-Mail Adresse"
             />
             <TextInput
               icon={LockIcon}
@@ -62,32 +77,11 @@ export default function LoginScreen() {
               type="password"
               title="Password"
             />
-            <View
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
-            >
-              <Checkbox
-                label="Login Daten speichern?"
-                checked={saveLoginData}
-                onChange={() => {
-                  setSaveLoginData(!saveLoginData);
-                }}
-              />
-              <TFLink
-                onPress={() => {
-                  router.push("/forgot_password");
-                }}
-                label="Password vergessen?"
-              />
-            </View>
+            {/* Login-Daten werden immer gespeichert */}
           </View>
         </View>
         <TFButton
           onPress={async () => {
-            console.log("HALLO");
             const response = await login(
               userInput,
               passwordInput,
@@ -95,7 +89,7 @@ export default function LoginScreen() {
             );
 
             if (response.status === 200) {
-              router.replace("/homework");
+              router.replace("/schedule");
             } else {
               console.log("Login failed");
             }

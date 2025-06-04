@@ -1,4 +1,12 @@
-import { FlatList, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  FlatList,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  RefreshControl,
+} from "react-native";
 import React, { useContext } from "react";
 import TFAppBar from "../../../components/appBar/TFAppBar";
 import { useDateContext } from "../../../context/DateContext";
@@ -17,68 +25,25 @@ import { navigate } from "expo-router/build/global-state/routing";
 import { router } from "expo-router";
 import { FlashList } from "@shopify/flash-list";
 import AssistChip from "../../../components/chips/AssistChip";
+import { ScheduleItemDTO } from "../../../dto/response/ScheduleDTO";
 
 export default function daily() {
-  const { date, setSelectedDate } = useDateContext();
+  const {
+    date,
+    setSelectedDate,
+    isLoading,
+    error,
+    scheduleData,
+    refreshSchedule,
+  } = useDateContext();
   const { colors } = useContext(ThemeContext);
+  const [refreshing, setRefreshing] = React.useState(false);
 
-  const scheduleItems: ScheduleDayItemProps[] = [
-    {
-      startDate: new Date("2024-12-19T07:30:00"),
-      endDate: new Date("2024-12-19T09:00:00"),
-      name: "ITEM1",
-      teacher: "JE",
-      room: "C212",
-      iconName: "flash",
-      id: "1",
-    },
-    {
-      startDate: new Date("2024-12-19T09:20:00"),
-      endDate: new Date("2024-12-19T10:05:00"),
-      name: "Item4",
-      teacher: "GK",
-      room: "C112",
-      iconName: "book",
-      id: "2",
-    },
-    {
-      startDate: new Date("2024-12-19T09:20:00"),
-      endDate: new Date("2024-12-19T11:10:00"),
-      name: "HALLLO",
-      teacher: "GK",
-      room: "C112",
-      iconName: "book",
-      id: "30",
-    },
-    {
-      startDate: new Date("2024-12-19T10:05:00"),
-      endDate: new Date("2024-12-19T10:50:00"),
-      name: "Item5",
-      teacher: "GK",
-      room: "C112",
-      iconName: "chart",
-      id: "3",
-    },
-
-    {
-      startDate: new Date("2024-12-19T11:10:00"),
-      endDate: new Date("2024-12-19T12:40:00"),
-      name: "Hallo dies ist ein langer Text muss schauen wie es aussieht",
-      teacher: "SE",
-      room: "C212",
-      iconName: "flash",
-      id: "4",
-    },
-    {
-      startDate: new Date("2024-12-19T13:00:00"),
-      endDate: new Date("2024-12-19T15:25:00"),
-      name: "Item9",
-      teacher: "ML",
-      room: "C112",
-      iconName: "flash",
-      id: "5",
-    },
-  ];
+  const onRefresh = React.useCallback(async () => {
+    setRefreshing(true);
+    await refreshSchedule();
+    setRefreshing(false);
+  }, [refreshSchedule]);
 
   const timeLineItems: TimeLineItemProps[] = [
     {
@@ -160,6 +125,9 @@ export default function daily() {
   const pauseItems: TimeLineItemProps[] = timeLineItems.filter(
     (item) => item.isPause === true
   );
+
+  const currentDateStr = date.toISOString().split("T")[0];
+
   return (
     <View style={{ height: "100%" }}>
       <TFAppBar
@@ -190,6 +158,13 @@ export default function daily() {
         style={{
           width: "100%",
         }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[colors.Primary]}
+          />
+        }
       >
         <View style={{ flexDirection: "row", width: "100%" }}>
           <View style={{ width: 75 }}>
@@ -205,13 +180,54 @@ export default function daily() {
             }}
           />
           <View style={{ flex: 1 }}>
-            <ScheduleDayList
-              key="ScheduleDayList"
-              item={scheduleItems}
-              startDate={timeLineItems[0].startDate}
-              endDate={timeLineItems[timeLineItems.length - 1].endDate}
-              pauseItem={pauseItems}
-            />
+            {isLoading ? (
+              <ActivityIndicator
+                style={{
+                  flex: 1,
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+                size="large"
+                color={colors.Primary}
+              />
+            ) : error ? (
+              <Text>{error}</Text>
+            ) : (
+              (() => {
+                const daySchedule = scheduleData?.find((item) => {
+                  const itemDate = new Date(item.data[0].startdate);
+                  const itemDateStr = itemDate.toISOString().split("T")[0];
+                  return itemDateStr === currentDateStr;
+                });
+
+                return daySchedule?.data ? (
+                  <ScheduleDayList
+                    key={daySchedule.data[0].startdate}
+                    item={daySchedule.data}
+                    startDate={new Date(daySchedule.data[0].startdate)}
+                    endDate={
+                      new Date(
+                        daySchedule.data[daySchedule.data.length - 1].enddate
+                      )
+                    }
+                    pauseItem={pauseItems}
+                  />
+                ) : (
+                  <View
+                    key={"hello"}
+                    style={{
+                      flex: 1,
+                      backgroundColor: colors.SurfaceContainerHigh,
+                      height:
+                        calculateTimeDifference(
+                          timeLineItems[0].startDate,
+                          timeLineItems[timeLineItems.length - 1].endDate
+                        ) * 1.4,
+                    }}
+                  />
+                );
+              })()
+            )}
           </View>
           <View style={{ width: 48 }}>
             <FlashList
@@ -253,9 +269,7 @@ export default function daily() {
                           ) * 1.4,
                         backgroundColor: colors.SurfaceContainerHigh,
                       }}
-                    >
-                      {/* <Text>{maxColumn}</Text> */}
-                    </View>
+                    />
                   </View>
                 );
               }}
@@ -279,10 +293,11 @@ export default function daily() {
             position: "absolute",
             bottom: 8,
             left: "50%",
-            transform: [{ translateX: "-50%" }],
+            transform: [{ translateX: -50 }],
           }}
         >
           <AssistChip
+            type="filled"
             title="zum aktuellen Tag"
             onClick={() => {
               setSelectedDate(new Date());

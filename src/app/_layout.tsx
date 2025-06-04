@@ -8,12 +8,20 @@ import * as NavigationBar from "expo-navigation-bar";
 import { AuthProvider } from "../context/AuthContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
+import { ModalProvider } from "../context/ModalContext";
+import { PopupProvider } from "../context/PopupContext";
 
 export default function Layout() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <Rootlayout />
+        <ModalProvider>
+          <NotificationProvider>
+            <PopupProvider>
+              <Rootlayout />
+            </PopupProvider>
+          </NotificationProvider>
+        </ModalProvider>
       </AuthProvider>
     </ThemeProvider>
   );
@@ -52,6 +60,7 @@ function Rootlayout() {
           }}
         >
           <Stack.Screen name="index" />
+          <Stack.Screen name="edit/user" />
           <Stack.Screen name="login" />
           <Stack.Screen name="forgot_password/index" />
           <Stack.Screen name="forgot_password/confirm" />

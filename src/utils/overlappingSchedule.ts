@@ -1,3 +1,5 @@
+import { ScheduleResponseDTO, ScheduleItemDTO } from "../dto/response/ScheduleDTO";
+
 // 🛠️ Typdefinitionen
 export type ScheduleItem = {
   startDate: Date;
@@ -11,22 +13,40 @@ export type ScheduleItem = {
   hasOverlap?: boolean;
 };
 
-
 // ⚡ Hilfsfunktion zur Überprüfung von Überschneidungen
-const isOverlapping = (item1: ScheduleItem, item2: ScheduleItem): boolean => {
-  return item1.startDate < item2.endDate && item1.endDate > item2.startDate;
+const isOverlapping = (item1: ScheduleItemDTO, item2: ScheduleItemDTO): boolean => {
+  if (!item1?.startdate || !item1?.enddate || !item2?.startdate || !item2?.enddate) {
+    return false;
+  }
+  
+  const start1 = new Date(item1.startdate);
+  const end1 = new Date(item1.enddate);
+  const start2 = new Date(item2.startdate);
+  const end2 = new Date(item2.enddate);
+
+  return start1 < end2 && end1 > start2;
 };
 
 // 📊 Hauptfunktion zur Gruppierung und Spaltenzuweisung
-export const assignColumnsAndGroups = (scheduleItems: ScheduleItem[]): ScheduleItem[][] => {
-  // 1️⃣ Sortiere nach Startzeit
-  scheduleItems.sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
+export const assignColumnsAndGroups = (scheduleItems: ScheduleItemDTO[]): ScheduleItemDTO[][] => {
+  if (!scheduleItems || scheduleItems.length === 0) {
+    return [];
+  }
 
-  const groups: ScheduleItem[][] = [];
-  let currentGroup: ScheduleItem[] = [];
+  // 1️⃣ Sortiere nach Startzeit
+  scheduleItems.sort((a, b) => {
+    const dateA = new Date(a.startdate);
+    const dateB = new Date(b.startdate);
+    return dateA.getTime() - dateB.getTime();
+  });
+
+  const groups: ScheduleItemDTO[][] = [];
+  let currentGroup: ScheduleItemDTO[] = [];
 
   // 2️⃣ Gruppiere überlappende Items
   for (const item of scheduleItems) {
+    if (!item?.startdate || !item?.enddate) continue;
+
     if (
       currentGroup.length === 0 || 
       currentGroup.some(groupItem => isOverlapping(groupItem, item))
@@ -44,9 +64,11 @@ export const assignColumnsAndGroups = (scheduleItems: ScheduleItem[]): ScheduleI
 
   // 3️⃣ Weisen Sie Spalten innerhalb jeder Gruppe zu
   groups.forEach(group => {
-    const columns: ScheduleItem[][] = [];
+    const columns: ScheduleItemDTO[][] = [];
     
     for (const item of group) {
+      if (!item?.startdate || !item?.enddate) continue;
+      
       let placed = false;
 
       for (let i = 0; i < columns.length; i++) {
@@ -72,8 +94,6 @@ export const assignColumnsAndGroups = (scheduleItems: ScheduleItem[]): ScheduleI
       );
     });
   });
-
-  console.log(JSON.stringify(groups, null, 4));
 
   return groups;
 };

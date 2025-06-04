@@ -16,6 +16,7 @@ interface AuthContextType {
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
   refresh: () => Promise<boolean>;
+  getUserRole: () => string | null;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -41,11 +42,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     checkAuth();
   }, []);
 
+  const getUserRole = () => {
+    if (!accessToken) return null;
+    try {
+      const base64Url = accessToken.split(".")[1];
+      const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+      const jsonPayload = decodeURIComponent(
+        atob(base64)
+          .split("")
+          .map(function (c) {
+            return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
+          })
+          .join("")
+      );
+      const payload = JSON.parse(jsonPayload);
+      return payload.role || null;
+    } catch (error) {
+      console.error("Fehler beim Dekodieren des Tokens:", error);
+      return null;
+    }
+  };
+
   const login = async (mail: string, password: string, store: boolean) => {
     console.log("login");
-    const response = await authAPI.login({ mail, password });
+    const response = await authAPI.login({
+      mail: mail.toLowerCase(),
+      password: password,
+    });
     if (response.status === 200) {
-      console.log("response", response);
       if (store) {
         await AsyncStorage.setItem("accessToken", response.data.accessToken);
         await AsyncStorage.setItem("refreshToken", response.data.refreshToken);
@@ -54,7 +78,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       setRefreshToken(response.data.refreshToken);
       setIsAuthenticated(true);
     }
-    console.log("response", response);
+
     return response;
   };
 
@@ -136,6 +160,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         logout,
         checkAuth,
         refresh,
+        getUserRole,
       }}
     >
       {children}

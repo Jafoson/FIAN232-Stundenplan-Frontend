@@ -5,9 +5,10 @@ import { calculateTimeDifference } from "../../../utils/date";
 import { getLatestEndDate } from "../../../utils/schedule";
 import ScheduleDayItem from "./ScheduleDayItem";
 import { FlashList } from "@shopify/flash-list";
+import { ScheduleItemDTO } from "../../../dto/response/ScheduleDTO";
 
 interface IColumnGenerator {
-  items: ScheduleItem[];
+  items: ScheduleItemDTO[];
   maxGeneratedColumns: number;
 }
 
@@ -15,7 +16,7 @@ const ColumnGenerator = ({
   items,
   maxGeneratedColumns = 5,
 }: IColumnGenerator) => {
-  const startDate = items[0].startDate;
+  const startDate = new Date(items[0].startdate);
   const endDate = getLatestEndDate(items);
   const maxColumn = Math.max(...items.map((item) => item.column ?? 0));
   const maxColumnCount =
@@ -58,8 +59,8 @@ const ColumnGenerator = ({
                         calculateTimeDifference(
                           index === 0
                             ? startDate
-                            : filteredItems[index - 1].endDate,
-                          item.startDate
+                            : new Date(filteredItems[index - 1].enddate),
+                          new Date(item.startdate)
                         ) * 1.4,
                     }}
                   />

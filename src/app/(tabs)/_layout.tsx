@@ -2,6 +2,9 @@ import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { Tabs } from "expo-router";
 import { useContext } from "react";
 import ThemeContext from "../../context/ThemeContext";
+import GroupIcon from "../../assets/svgs/GroupIcon";
+import CalendarIcon from "../../assets/svgs/CalendarIcon";
+import UserIcon from "../../assets/svgs/UserIcon";
 
 export default function TabLayout() {
   const { colors } = useContext(ThemeContext);
@@ -30,20 +33,11 @@ export default function TabLayout() {
       }}
     >
       <Tabs.Screen
-        name="start"
+        name="overview"
         options={{
-          title: "Home",
+          title: "Overview",
           tabBarIcon: ({ color }) => (
-            <FontAwesome size={24} name="home" color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          title: "Settings",
-          tabBarIcon: ({ color }) => (
-            <FontAwesome size={24} name="cog" color={color} />
+            <GroupIcon height={24} width={24} color={color} />
           ),
         }}
       />
@@ -52,7 +46,16 @@ export default function TabLayout() {
         options={{
           title: "Schedule",
           tabBarIcon: ({ color }) => (
-            <FontAwesome size={24} name="cog" color={color} />
+            <CalendarIcon height={24} width={24} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="user"
+        options={{
+          title: "User",
+          tabBarIcon: ({ color }) => (
+            <UserIcon height={24} width={24} color={color} />
           ),
         }}
       />

@@ -16,7 +16,7 @@ import ClosedIcon from "../../assets/svgs/ClosedIcon";
 
 interface ITFTextInput {
   icon?: React.FC<SvgProps>;
-  type: "text" | "password";
+  type: "text" | "password" | "numeric" | "telefon";
   onChangeText?: (text: string) => void;
   onFocusChange?: (isFocused: boolean) => void;
   width?: DimensionValue;
@@ -52,17 +52,35 @@ export default function TFTextInput({
   const [isFocused, setIsFocused] = useState(false);
   const [isPressed, setIsPressed] = useState(false);
 
-  // Überprüft ob sich error von false auf true ändert
-
   const handleFocusChange = (focused: boolean) => {
     setIsFocused(focused);
     onFocusChange(focused);
   };
 
   const handleTextChange = (text: string) => {
-    onChangeText(text);
-
+    if (type === "numeric") {
+      // Entferne alle nicht-numerischen Zeichen
+      const cleaned = text.replace(/\D/g, "");
+      onChangeText(cleaned);
+    } else if (type === "telefon") {
+      // Erlaube nur Zahlen, +, -, Leerzeichen und Klammern
+      const cleaned = text.replace(/[^\d\s\+\-\(\)]/g, "");
+      onChangeText(cleaned);
+    } else {
+      onChangeText(text);
+    }
     text.length > 0 ? setIsVisible(true) : setIsVisible(false);
+  };
+
+  const getKeyboardType = () => {
+    switch (type) {
+      case "numeric":
+        return "numeric";
+      case "telefon":
+        return "phone-pad";
+      default:
+        return "default";
+    }
   };
 
   return (
@@ -119,6 +137,7 @@ export default function TFTextInput({
           />
         )}
         <TextInput
+          keyboardType={getKeyboardType()}
           secureTextEntry={type === "password" && !isHide}
           value={value}
           onPressIn={() => setIsPressed(true)}

@@ -8,7 +8,7 @@ export default function main() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      router.replace("/homework");
+      router.replace("/overview");
     }
   }, [isAuthenticated]);
 

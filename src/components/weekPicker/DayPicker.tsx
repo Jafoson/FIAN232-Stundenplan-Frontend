@@ -125,6 +125,7 @@ const DayPicker = ({
       <View style={{ flex: 1, flexDirection: "row" }}>
         {dates.map((item, index) => (
           <DayRenderItem
+            key={item.toISOString()}
             isWeekPicker={isWeekPicker}
             dateItem={item}
             colors={colors}

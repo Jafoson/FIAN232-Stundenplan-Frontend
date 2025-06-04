@@ -11,7 +11,8 @@ import axios from "axios";
 const schoolData = [
   {
     name: "BBS 2 - Wolfsburg",
-    apiURL: "http://localhost:9090",
+    apiURL:
+      "https://4f60-2a02-8108-8b0a-3300-94ed-3f16-199a-6b24.ngrok-free.app",
     imgURL: "https://bbs2wob.de/iserv/logo/logo.jpg",
     location: "Wolfsburg",
   },
@@ -52,11 +53,6 @@ export default function SchoolSwitchScreen() {
 
   const handleSchoolSelect = async (apiURL: string) => {
     try {
-      await AsyncStorage.setItem("baseURL", apiURL);
-      const base = await AsyncStorage.getItem("baseURL");
-      console.log("baseURL", base);
-      axios.defaults.baseURL = apiURL;
-
       router.push("/login");
     } catch (error) {
       console.error("Fehler beim Speichern der API-URL:", error);

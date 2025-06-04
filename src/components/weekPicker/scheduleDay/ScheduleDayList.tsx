@@ -10,6 +10,10 @@ import ColumnGenerator from "./ColumnGenerator";
 import { getLatestEndDate } from "../../../utils/schedule";
 import ThemeContext from "../../../context/ThemeContext";
 import { FlashList } from "@shopify/flash-list";
+import {
+  ScheduleItemDTO,
+  ScheduleResponseDTO,
+} from "../../../dto/response/ScheduleDTO";
 
 export type ScheduleDayItemProps = {
   startDate: Date;
@@ -27,7 +31,7 @@ export type PauseItemProps = {
 };
 
 interface IScheduleDayItem {
-  item: ScheduleItem[];
+  item: ScheduleItemDTO[];
   startDate: Date;
   endDate: Date;
   pauseItem: PauseItemProps[];
@@ -59,10 +63,9 @@ export const ScheduleDayList = ({
       style={{
         flex: 1,
         position: "relative",
-        overflowY: "auto",
         height:
           calculateTimeDifference(
-            overlappingSchedule[0][0].startDate,
+            new Date(overlappingSchedule[0][0].startdate),
             getLatestEndDate(
               overlappingSchedule[overlappingSchedule.length - 1]
             )
@@ -109,7 +112,7 @@ export const ScheduleDayList = ({
                     height:
                       calculateTimeDifference(item.startDate, item.endDate) *
                       1.4,
-                    backgroundColor: colors.SurfaceContainerHigh,
+                    backgroundColor: colors.Surface,
                   }}
                 >
                   {/* <Text>{maxColumn}</Text> */}
@@ -129,10 +132,13 @@ export const ScheduleDayList = ({
               style={{
                 height:
                   rowIndex === 0
-                    ? calculateTimeDifference(startDate, row[0].startDate) * 1.4
+                    ? calculateTimeDifference(
+                        startDate,
+                        new Date(row[0].startdate)
+                      ) * 1.4
                     : calculateTimeDifference(
                         getLatestEndDate(overlappingSchedule[rowIndex - 1]),
-                        row[0].startDate
+                        new Date(row[0].startdate)
                       ) * 1.4,
               }}
             />
