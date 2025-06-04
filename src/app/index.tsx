@@ -1,7 +1,16 @@
-import { View, Text } from "react-native";
-import React from "react";
+import React, { useEffect } from "react";
 import SchoolSwitchScreen from "../screens/SchoolSwitchScreen";
+import { useAuth } from "../context/AuthContext";
+import { router } from "expo-router";
 
-export default function index() {
+export default function main() {
+  const { isAuthenticated } = useAuth();
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.replace("/overview");
+    }
+  }, [isAuthenticated]);
+
   return <SchoolSwitchScreen />;
 }

@@ -5,28 +5,21 @@ import ThemeContext from "../context/ThemeContext";
 import ListTile from "../components/lists/ListTile";
 import TFButton from "../components/buttons/TFButton";
 import { useRouter } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import axios from "axios";
 
 const schoolData = [
   {
     name: "BBS 2 - Wolfsburg",
-    apiURL: "https://api.example.com",
+    apiURL:
+      "https://4f60-2a02-8108-8b0a-3300-94ed-3f16-199a-6b24.ngrok-free.app",
     imgURL: "https://bbs2wob.de/iserv/logo/logo.jpg",
     location: "Wolfsburg",
   },
   {
-    name: "Schule 2",
-    apiURL: "https://api.example.com",
-    location: "Berlin",
-  },
-  {
-    name: "Schule 3",
-    apiURL: "https://api.example.com",
-    location: "Hamburg",
-  },
-  {
-    name: "Schule 4",
-    apiURL: "https://api.example.com",
-    location: "Hamburg",
+    name: "BBS 1 - Wolfsburg",
+    apiURL: "http://192.168.0.45:9090",
+    location: "Wolfsburg",
   },
 ];
 
@@ -55,6 +48,14 @@ export default function SchoolSwitchScreen() {
       inputRef.current?.blur();
       // inputRef.current?.clear();
     } else {
+    }
+  };
+
+  const handleSchoolSelect = async (apiURL: string) => {
+    try {
+      router.push("/login");
+    } catch (error) {
+      console.error("Fehler beim Speichern der API-URL:", error);
     }
   };
 
@@ -109,9 +110,7 @@ export default function SchoolSwitchScreen() {
           renderItem={({ item }) => (
             <ListTile
               imgURL={item.imgURL}
-              onPress={() => {
-                router.push("/login");
-              }}
+              onPress={() => handleSchoolSelect(item.apiURL)}
               title={item.name}
             />
           )}

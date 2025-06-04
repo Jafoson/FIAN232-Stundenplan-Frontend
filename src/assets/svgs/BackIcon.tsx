@@ -3,15 +3,18 @@ import Svg, { SvgProps, Path } from "react-native-svg";
 const BackIcon = (props: SvgProps) => (
   <Svg
     xmlns="http://www.w3.org/2000/svg"
-    width="0.5em"
+    width="1em"
     height="1em"
-    viewBox="0 0 12 24"
+    viewBox="0 0 512 512"
     {...props}
   >
     <Path
-      fill={props.color}
-      fillRule="evenodd"
-      d="m3.343 12l7.071 7.071L9 20.485l-7.778-7.778a1 1 0 0 1 0-1.414L9 3.515l1.414 1.414z"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={48}
+      d="M328 112L184 256l144 144"
     />
   </Svg>
 );
