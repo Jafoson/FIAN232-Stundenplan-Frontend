@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
+import { withAuthRetry } from "./authApi";
 
 export interface RoomDTO {
   id: number;
@@ -14,9 +15,8 @@ export const roomAPI = {
       console.log("[roomAPI] Base-URL nachgeladen:", axios.defaults.baseURL);
     }
     const baseURL = axios.defaults.baseURL;
-    const accessToken = await AsyncStorage.getItem("accessToken");
     console.log("[roomAPI] GET an:", baseURL + "/api/rooms/get/all");
-    try {
+    return withAuthRetry(async (accessToken) => {
       const response = await axios.get<RoomDTO[]>("/api/rooms/get/all", {
         headers: {
           Authorization: `Bearer ${accessToken}`,
@@ -24,9 +24,6 @@ export const roomAPI = {
       });
       console.log("[roomAPI] Response:", response.status, response.data);
       return response.data;
-    } catch (error: any) {
-      console.log("[roomAPI] Fehler:", error?.message, error?.response?.data);
-      throw error;
-    }
+    });
   },
 }; 

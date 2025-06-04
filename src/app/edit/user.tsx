@@ -4,6 +4,7 @@ import {
   ScrollView,
   ActivityIndicator,
   TouchableOpacity,
+  FlatList,
 } from "react-native";
 import React, { useContext, useState, useEffect } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -344,12 +345,14 @@ export default function EditUser() {
         {isLoadingAllCourses ? (
           <ActivityIndicator size="large" color={colors.Primary} />
         ) : allCourses.length > 0 ? (
-          <View style={{ gap: 8 }}>
-            {allCourses.map((course) => {
+          <FlatList
+            data={allCourses}
+            keyExtractor={(course) => course.id.toString()}
+            style={{ marginBottom: 100 }}
+            renderItem={({ item: course }) => {
               const isSelected = editedUser.courseIds.includes(course.id);
               return (
                 <TouchableOpacity
-                  key={course.id}
                   onPress={() => handleCourseSelect(course.id)}
                   style={{
                     flexDirection: "row",
@@ -388,8 +391,8 @@ export default function EditUser() {
                   )}
                 </TouchableOpacity>
               );
-            })}
-          </View>
+            }}
+          />
         ) : (
           <Text
             style={{

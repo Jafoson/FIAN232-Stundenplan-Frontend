@@ -61,6 +61,7 @@ function Rootlayout() {
         >
           <Stack.Screen name="index" />
           <Stack.Screen name="edit/user" />
+          <Stack.Screen name="add/user" />
           <Stack.Screen name="login" />
           <Stack.Screen name="forgot_password/index" />
           <Stack.Screen name="forgot_password/confirm" />
