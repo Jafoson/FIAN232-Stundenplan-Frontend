@@ -1,0 +1,40 @@
+{
+  "name": "pd-stundenplan-app",
+  "version": "1.0.0",
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "web": "expo start --web"
+  },
+  "dependencies": {
+    "@expo/metro-runtime": "~5.0.4",
+    "@react-native-async-storage/async-storage": "2.1.2",
+    "@react-native-community/datetimepicker": "^8.4.1",
+    "@react-navigation/native": "^7.1.26",
+    "@react-navigation/stack": "^7.1.0",
+    "@shopify/flash-list": "1.7.6",
+    "axios": "^1.8.4",
+    "expo": "^53.0.9",
+    "expo-constants": "~17.1.6",
+    "expo-image": "~2.1.7",
+    "expo-linking": "~7.1.5",
+    "expo-navigation-bar": "~4.2.4",
+    "expo-router": "~5.0.7",
+    "expo-status-bar": "~2.2.3",
+    "metro": "^0.82.0",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "react-native": "0.79.2",
+    "react-native-safe-area-context": "5.4.0",
+    "react-native-screens": "~4.11.1",
+    "react-native-svg": "15.11.2"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.20.0",
+    "@types/react": "^19.0.0",
+    "typescript": "^5.3.3"
+  },
+  "private": true
+}
